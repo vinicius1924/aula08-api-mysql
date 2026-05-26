@@ -1,4 +1,5 @@
 const conexao = require('../database/conexao');
+const bcrypt = require('bcrypt');
 
 async function listarUsuarios(req, res) {
 	try {
@@ -53,9 +54,22 @@ async function cadastrarUsuario(req, res) {
 			});
 		}
 
+		const [usuariosExistentes] = await conexao.query(
+			'SELECT id FROM usuarios WHERE email = ?',
+			[email]
+		);
+
+		if (usuariosExistentes.length > 0) {
+			return res.status(400).json({
+				mensagem: 'Já existe um usuário cadastrado com este email'
+			});
+		}
+
+		const senhaCriptografada = await bcrypt.hash(senha, 10);
+
 		const [resultado] = await conexao.query(
 			'INSERT INTO usuarios (nome, email, senha) VALUES (?, ?, ?)',
-			[nome, email, senha]
+			[nome, email, senhaCriptografada]
 		);
 
 		res.status(201).json({
