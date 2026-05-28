@@ -11,9 +11,9 @@ async function listarAgendamentos(req, res) {
                 agendamentos.data_agendamento
             FROM agendamentos
             JOIN usuarios
-                ON agendamentos.usuarios_id = usuarios.id
+                ON agendamentos.usuario_id = usuarios.id
             JOIN servicos
-                ON agendamentos.servicos_id = servicos.id
+                ON agendamentos.servico_id = servicos.id
             ORDER BY agendamentos.data_agendamento ASC
         `);
 
