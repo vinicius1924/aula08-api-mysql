@@ -1,3 +1,20 @@
+const token = localStorage.getItem('token');
+
+if (!token) {
+	window.location.href = '/login.html';
+}
+
+const botaoSair = document.getElementById('botao-sair');
+
+if (botaoSair) {
+	botaoSair.addEventListener('click', () => {
+		localStorage.removeItem('token');
+		localStorage.removeItem('usuario');
+
+		window.location.href = '/login.html';
+	});
+}
+
 function formatarData(valor) {
 	const data = new Date(valor);
 
@@ -8,7 +25,18 @@ async function carregarAgendamentos() {
 	const tabela = document.getElementById('tabela-agendamentos');
 
 	try {
-		const resposta = await fetch('/api/agendamentos');
+		const resposta = await fetch('/api/agendamentos', {
+			headers: {
+				Authorization: `Bearer ${token}`
+			}
+		});
+
+		if (resposta.status === 401 || resposta.status === 403) {
+			localStorage.removeItem('token');
+			localStorage.removeItem('usuario');
+			window.location.href = '/login.html';
+			return;
+		}
 
 		if (!resposta.ok) {
 			tabela.innerHTML = `

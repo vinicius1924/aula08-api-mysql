@@ -47,11 +47,14 @@ formServico.addEventListener('submit', async (event) => {
 		return;
 	}
 
+	const token = localStorage.getItem('token');
+
 	try {
 		const resposta = await fetch('/api/servicos', {
 			method: 'POST',
 			headers: {
-				'Content-Type': 'application/json'
+				'Content-Type': 'application/json',
+				Authorization: `Bearer ${token}`
 			},
 			body: JSON.stringify({
 				nome: nome,
@@ -60,6 +63,11 @@ formServico.addEventListener('submit', async (event) => {
 		});
 
 		const dados = await resposta.json();
+
+		if (resposta.status === 401 || resposta.status === 403) {
+			mensagem.textContent = 'Você precisa fazer login para cadastrar serviços.';
+			return;
+		}
 
 		if (!resposta.ok) {
 			mensagem.textContent = dados.mensagem || 'Erro ao cadastrar serviço.';

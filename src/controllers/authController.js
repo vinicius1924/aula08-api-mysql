@@ -1,5 +1,6 @@
 const bcrypt = require('bcrypt');
 const conexao = require('../database/conexao');
+const jwt = require('jsonwebtoken');
 
 async function login(req, res) {
 	try {
@@ -33,8 +34,21 @@ async function login(req, res) {
 			});
 		}
 
+		const token = jwt.sign(
+			{
+				id: usuario.id,
+				nome: usuario.nome,
+				email: usuario.email
+			},
+			process.env.JWT_SECRET,
+			{
+				expiresIn: process.env.JWT_EXPIRES_IN
+			}
+		);
+
 		res.json({
 			mensagem: 'Login realizado com sucesso',
+			token: token,
 			usuario: {
 				id: usuario.id,
 				nome: usuario.nome,

@@ -9,14 +9,18 @@ const {
 	listarAgendamentosPorServico
 } = require('../controllers/agendamentosController');
 
+const {
+	autenticarToken
+} = require('../middlewares/authMiddleware');
+
 const router = express.Router();
 
-router.get('/agendamentos', listarAgendamentos);
-router.get('/agendamentos/:id', buscarAgendamentoPorId);
-router.post('/agendamentos', cadastrarAgendamento);
-router.delete('/agendamentos/:id', removerAgendamento);
+router.get('/agendamentos', autenticarToken, listarAgendamentos);
+router.get('/agendamentos/:id', autenticarToken, buscarAgendamentoPorId);
+router.post('/agendamentos', autenticarToken, cadastrarAgendamento);
+router.delete('/agendamentos/:id', autenticarToken, removerAgendamento);
 
-router.get('/usuarios/:id/agendamentos', listarAgendamentosPorUsuario);
-router.get('/servicos/:id/agendamentos', listarAgendamentosPorServico);
+router.get('/usuarios/:id/agendamentos', autenticarToken, listarAgendamentosPorUsuario);
+router.get('/servicos/:id/agendamentos', autenticarToken, listarAgendamentosPorServico);
 
 module.exports = router;
